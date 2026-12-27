@@ -49,7 +49,7 @@ main article,.paper main article{margin:6px 0;padding-top:1px}
 main #grid,.paper main #grid{margin-top:5px}
 </style>
 <main><header><h1><span>🧩 </span>TiFintegrama</h1><small id="score">⭐ 0 / 90</small>
-<select id="layout" aria-label="Aspect"><option>Clasic</option><option>Revistă</option></select></header>
+<select id="layout" aria-label="Aspect"><option>Clasic</option><option selected>Revistă</option></select></header>
 <nav><button><b>💬</b>Text</button><button><b>🖼️</b>Ghicim</button><button><b>👆</b>Alegem</button></nav>
 <header><button onclick="go(n-1)" aria-label="Înapoi">◀</button><select id="level" aria-label="Nivel"></select><button onclick="go(n+1)" aria-label="Înainte">▶</button></header>
 <article><div id="grid"></div><section><span id="dir"></span><span id="hint">Hai să ne jucăm!</span><button id="say" aria-label="Ascultă">🔊</button></section></article>
@@ -132,7 +132,7 @@ function go(l){
 }
 $('#level').onchange=e=>go(e.target.selectedIndex)
 const layout=$('#layout')
-try{layout.selectedIndex=localStorage.integramaLayout==='1'?1:0}catch{}
+try{layout.selectedIndex=localStorage.integramaLayout==='0'?0:1}catch{}
 layout.onchange=()=>{
  try{localStorage.integramaLayout=layout.selectedIndex}catch{}
  draw()
