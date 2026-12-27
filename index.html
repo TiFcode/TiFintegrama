@@ -33,9 +33,23 @@ section{background:white;border-radius:18px;padding:10px;min-height:82px;font-si
 .paper section{border-width:2px 0 1px;min-height:52px;padding:4px;font-size:18px}
 .paper footer button{background:white;border-bottom:4px solid #a51727}
 .paper main:after{content:attr(data-page);display:block;margin-top:15px;border-top:3px double;padding:6px;font: bold 12px Georgia;letter-spacing:2px}
+
+/* Compact toolbar */
+main{padding:5px 9px}
+main header:first-child{gap:3px}
+main h1,.paper main h1{font-size:clamp(16px,5vw,23px);margin:0}
+main h1 span{display:none}
+#score{font-size:12px;white-space:nowrap}
+#layout{margin:0;padding:3px;font-size:14px;min-height:36px}
+main nav,.paper main nav{margin:6px 0;gap:4px}
+main nav b,.paper main nav b{display:inline;font-size:16px;margin-right:3px}
+main nav button,main header button,#level{min-height:40px;padding:4px;font-size:14px}
+main header button{min-width:44px}
+main article,.paper main article{margin:6px 0;padding-top:1px}
+main #grid,.paper main #grid{margin-top:5px}
 </style>
-<main><header><h1><span>🧩 </span>TiFintegrama</h1><small id="score">⭐ 0 / 90</small></header>
-<select id="layout" aria-label="Aspect"><option>Aspect: Clasic</option><option>Aspect: Revistă</option></select>
+<main><header><h1><span>🧩 </span>TiFintegrama</h1><small id="score">⭐ 0 / 90</small>
+<select id="layout" aria-label="Aspect"><option>Clasic</option><option>Revistă</option></select></header>
 <nav><button><b>💬</b>Text</button><button><b>🖼️</b>Ghicim</button><button><b>👆</b>Alegem</button></nav>
 <header><button onclick="go(n-1)" aria-label="Înapoi">◀</button><select id="level" aria-label="Nivel"></select><button onclick="go(n+1)" aria-label="Înainte">▶</button></header>
 <article><div id="grid"></div><section><span id="dir"></span><span id="hint">Hai să ne jucăm!</span><button id="say" aria-label="Ascultă">🔊</button></section></article>
