@@ -11,8 +11,31 @@ i{display:grid;place-items:center;width:var(--s);height:var(--s);background:#dce
 i.active{background:#ffdf84;box-shadow:0 3px #efa740}i.done{background:#95eac7}
 section{background:white;border-radius:18px;padding:10px;min-height:82px;font-size:21px}
 #hint{flex:1}#dir{font-size:30px;color:#414fb5}footer{justify-content:center}footer button{font-size:32px;min-width:24%;min-height:68px}footer .pic{font-size:40px}p{margin:10px 0 16px}#next{font-size:20px}small{color:#8e5500}
+
+#layout{font-size:15px;min-height:38px;margin-top:6px}
+.paper{background:#d6d1c7;color:#18202a;font-family:Georgia,serif}
+.paper main{background:#fffdf4;max-width:620px;min-height:100dvh;box-shadow:0 0 20px #0002}
+.paper header:first-child{border-top:6px solid #a51727;border-bottom:3px double;padding:4px 0}
+.paper h1{font:bold italic clamp(24px,7vw,40px) Georgia;color:#aa1725;letter-spacing:-1px}
+.paper h1 span{display:none}
+.paper button,.paper select,.paper section{border:1px solid #192732;border-radius:1px;box-shadow:none;background:transparent;color:inherit}
+.paper nav{gap:0;margin:8px 0}.paper nav b{display:inline;margin-right:3px;font-size:16px}
+.paper .on,.paper #next{background:#172b40;color:white}
+.paper article{background:none;padding:0;margin:10px 0}
+.paper #grid{--s:min(calc((100vw - 32px)/var(--cols)),calc(46dvh / var(--rows)),74px);gap:1px;background:#1f2932;width:max-content;border:2px solid #1f2932;margin:8px auto 12px;grid-template-columns:repeat(var(--cols),calc(var(--s) - 1px));grid-template-rows:repeat(var(--rows),calc(var(--s) - 1px))}
+.paper i{width:auto;height:auto;background:white;border-radius:0;box-shadow:none;font-family:Georgia}
+.paper i.active{background:#fff0aa}.paper i.done{color:#174c89}
+.tile{background:repeating-linear-gradient(135deg,#e1dfd4 0 2px,#f6f4ea 2px 5px)}
+.clue{display:grid;place-content:center;background:#dce6ed;font:bold clamp(10px,calc(var(--s)*.22),15px)/1.02 Arial;padding:2px;overflow-wrap:anywhere;position:relative}
+.clue.current{background:#ffd98b}
+.clue:after{content:"➤";position:absolute;right:0;top:calc(25% - 8px);font:12px/1 Arial;color:#111;z-index:1}
+.clue.down:after{top:auto;bottom:0;left:calc(25% - 6px);right:auto;transform:rotate(90deg)}
+.paper section{border-width:2px 0 1px;min-height:52px;padding:4px;font-size:18px}
+.paper footer button{background:white;border-bottom:4px solid #a51727}
+.paper main:after{content:attr(data-page);display:block;margin-top:15px;border-top:3px double;padding:6px;font: bold 12px Georgia;letter-spacing:2px}
 </style>
-<main><header><h1>🧩 TiFintegrama</h1><small id="score">⭐ 0 / 90</small></header>
+<main><header><h1><span>🧩 </span>TiFintegrama</h1><small id="score">⭐ 0 / 90</small></header>
+<select id="layout" aria-label="Aspect"><option>Aspect: Clasic</option><option>Aspect: Revistă</option></select>
 <nav><button><b>💬</b>Text</button><button><b>🖼️</b>Ghicim</button><button><b>👆</b>Alegem</button></nav>
 <header><button onclick="go(n-1)" aria-label="Înapoi">◀</button><select id="level" aria-label="Nivel"></select><button onclick="go(n+1)" aria-label="Înainte">▶</button></header>
 <article><div id="grid"></div><section><span id="dir"></span><span id="hint">Hai să ne jucăm!</span><button id="say" aria-label="Ascultă">🔊</button></section></article>
@@ -94,10 +117,36 @@ function go(l){
  $('#level').selectedIndex=n;draw()
 }
 $('#level').onchange=e=>go(e.target.selectedIndex)
+const layout=$('#layout')
+try{layout.selectedIndex=localStorage.integramaLayout==='1'?1:0}catch{}
+layout.onchange=()=>{
+ try{localStorage.integramaLayout=layout.selectedIndex}catch{}
+ draw()
+}
 function draw(){
  const grid=$('#grid'),foot=$('footer'),cur=pair[k],info=$('#info'),say=$('#say')
  grid.replaceChildren();foot.replaceChildren()
  $('#score').textContent='⭐ '+Object.keys(stars).filter(s=>!s.startsWith('m')).length+' / 90'
+ const paper=layout.selectedIndex===1,offset=paper?3:1
+ document.body.classList.toggle('paper',paper)
+ if(paper){
+ const cols=pair[0].w.length+2,rows=pair[1].w.length+2
+ $('main').dataset.page='INTEGRAME JUNIOR  •  '+String(n+1).padStart(2,'0')
+ grid.style.setProperty('--cols',cols);grid.style.setProperty('--rows',rows)
+ for(let r=1;r<=rows;r++)for(let c=1;c<=cols;c++){
+ if(r===y+3&&c>=3||c===x+3&&r>=3)continue
+ const tile=document.createElement('div')
+ tile.className='tile';tile.style.gridArea=r+' / '+c;grid.append(tile)
+ }
+ pair.forEach((o,j)=>{
+ const clue=document.createElement('div')
+ clue.className='clue'+(j?' down':'')+(j===k?' current':'')
+ clue.style.gridArea=(j?1:y+3)+' / '+(j?x+3:1)+' / span 2 / span 2'
+ clue.textContent=m===1?o.p:o.h
+ if(m===1)clue.style.fontSize='var(--s)'
+ grid.append(clue)
+ })
+ }
  let answer
  pair.forEach(({w,p},j)=>{
  const cross=j?y:x,blank=(cross+1+n%(w.length-1))%w.length
@@ -105,7 +154,7 @@ function draw(){
  ;[...w].forEach((c,t)=>{
  if(j&&t===cross)return
  const cell=document.createElement('i')
- cell.style.gridArea=((j?t:y)+1)+' / '+((j?x:t)+1)
+ cell.style.gridArea=((j?t:y)+offset)+' / '+((j?x:t)+offset)
  const shared=t===cross
  cell.className=j<k?'done':j===k||shared?'active':''
  cell.textContent=j<k||m!==2&&(shared||t!==blank)?c:j===k&&m!==2?'?':''
