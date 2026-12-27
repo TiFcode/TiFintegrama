@@ -1,0 +1,139 @@
+<!doctype html><html lang="ro"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TiFintegrama</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(#daf5ff,#fff6da);min-height:100dvh;color:#203856;font:bold 17px system-ui;text-align:center}
+main{max-width:510px;margin:auto;padding:12px}header,nav,footer,section{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:25px;margin:6px 0;color:#30529d}button,select{cursor:pointer;border:none;background:white;color:inherit;font:inherit;border-radius:16px;box-shadow:0 4px #20385620;min-height:46px;padding:8px 13px;touch-action:manipulation}
+button:active{transform:translateY(3px)}nav{margin:14px 0}nav button{flex:1;font-size:14px;padding:9px 2px}nav b{display:block;font-size:22px;margin-bottom:3px}
+.on,#next{background:#414fb5;color:white}article{background:#ffffffad;border-radius:28px;padding:12px;margin:14px 0}
+#grid{display:grid;justify-content:center;margin:10px auto 20px;gap:4px;--s:min(11.7vw,7.3dvh,60px)}
+i{display:grid;place-items:center;width:var(--s);height:var(--s);background:#dce6f6;border-radius:10px;font:900 calc(var(--s)*.58) system-ui}
+i.active{background:#ffdf84;box-shadow:0 3px #efa740}i.done{background:#95eac7}
+section{background:white;border-radius:18px;padding:10px;min-height:82px;font-size:21px}
+#hint{flex:1}#dir{font-size:30px;color:#414fb5}footer{justify-content:center}footer button{font-size:32px;min-width:24%;min-height:68px}footer .pic{font-size:40px}p{margin:10px 0 16px}#next{font-size:20px}small{color:#8e5500}
+</style>
+<main><header><h1>🧩 TiFintegrama</h1><small id="score">⭐ 0 / 90</small></header>
+<nav><button><b>💬</b>Text</button><button><b>🖼️</b>Ghicim</button><button><b>👆</b>Alegem</button></nav>
+<header><button onclick="go(n-1)" aria-label="Înapoi">◀</button><select id="level" aria-label="Nivel"></select><button onclick="go(n+1)" aria-label="Înainte">▶</button></header>
+<article><div id="grid"></div><section><span id="dir"></span><span id="hint">Hai să ne jucăm!</span><button id="say" aria-label="Ascultă">🔊</button></section></article>
+<p id="info" aria-live="polite"></p><footer></footer></main>
+<script>
+const data=`MĂR 🍎 Fruct roșu care crește în pom.
+MÂNĂ ✋ Cu ea faci „pa”.
+CAL 🐴 Face „iha”.
+CASĂ 🏠 Aici locuim.
+URS 🐻 E mare și îi place mierea.
+UȘĂ 🚪 O deschizi ca să intri.
+OU 🥚 Îl face găina.
+NOR ☁️ Din el cade ploaia.
+NAS 👃 Cu el mirosim.
+BANANĂ 🍌 Fruct galben și lung.
+LUNĂ 🌙 O vezi noaptea pe cer.
+LAPTE 🥛 Îl bem de la vacă.
+SOARE ☀️ Ne dă lumină ziua.
+FLOARE 🌷 Are petale.
+POM 🌳 Are frunze și ramuri.
+PUI 🐥 E mic și face „piu”.
+RAC 🦀 Are doi clești.
+ARC 🏹 Cu el tragi săgeți.
+PEȘTE 🐟 Înoată și are solzi.
+STEA ⭐ Clipește noaptea pe cer.
+VACĂ 🐮 Face „muu”.
+VAPOR 🚢 E mare și merge pe apă.
+CÂINE 🐶 Face „ham”.
+PISICĂ 🐱 Face „miau”.
+RAȚĂ 🦆 Face „mac, mac”.
+RÂMĂ 🪱 Trăiește în pământ și nu are picioare.
+FOC 🔥 Are flăcări.
+FULAR 🧣 Îl pui la gât iarna.
+TORT 🎂 Are lumânări de ziua ta.
+TREN 🚂 Merge pe șine.
+MINGE ⚽ O lovești cu piciorul la fotbal.
+INIMĂ ❤️ Bate în piept.
+OCHI 👁️ Cu el vezi.
+OM 🧍 Are două mâini și două picioare.
+PAT 🛏️ În el dormi.
+PÂINE 🍞 O tai în felii și pui unt pe ea.
+MORCOV 🥕 E portocaliu. Îi place iepurelui.
+MELC 🐌 Își duce casa în spate.
+LEU 🦁 Are coamă și rage.
+LUP 🐺 Urlă în pădure.
+OAIE 🐑 Ne dă lână.
+PORC 🐷 Face „groh”.
+PARĂ 🍐 Fruct cu burtică și codiță.
+APĂ 💧 O bei când ți-e sete.
+MAȘINĂ 🚗 Are patru roți și volan.
+AVION ✈️ Are aripi și duce oameni pe cer.
+CARTE 📖 Are pagini cu povești.
+CREION ✏️ Cu el desenezi.
+CEAS ⏰ Îți arată ora.
+CHEIE 🔑 Cu ea descui ușa.
+GURĂ 👄 Cu ea vorbești.
+TIGRU 🐯 E ca o pisică mare cu dungi.
+ȘAPCĂ 🧢 O porți pe cap și are cozoroc.
+ȘARPE 🐍 Se târăște și face „sss”.
+FULG ❄️ Cade iarna din cer.
+FRUNZĂ 🍃 E verde și crește pe ramură.
+BARCĂ ⛵ Plutește și are pânză.
+BALON 🎈 Îl umfli și îl legi cu ață.
+DUȘ 🚿 Sub el te speli cu apă.
+DINTE 🦷 Cu el muști.`.split('\n').map(s=>{let [w,p,...h]=s.split(' ');return {w,p,h:h.join(' ')}})
+const $=s=>document.querySelector(s), tabs=[...document.querySelectorAll('nav button')]
+let m=0,n=0,k=0,pair,x,y,stars={}
+try{stars=JSON.parse(localStorage.tifIntegrama||'{}')}catch{}
+tabs.forEach((b,j)=>b.onclick=()=>{m=j;go(stars['m'+j]||0)})
+function save(){try{localStorage.tifIntegrama=JSON.stringify(stars)}catch{}}
+function go(l){
+ window.speechSynthesis?.cancel()
+ n=(l+30)%30;k=0;stars['m'+m]=n;save()
+ pair=data.slice(n*2,n*2+2)
+ const [a,b]=pair
+ x=[...a.w].findIndex(c=>b.w.includes(c));y=b.w.indexOf(a.w[x])
+ tabs.forEach((b,j)=>b.classList.toggle('on',j===m))
+ $('#level').innerHTML=Array.from({length:30},(_,j)=>'<option>'+(stars[m*30+j]?'⭐ ':'')+'Nivel '+(j+1)+' / 30</option>').join('')
+ $('#level').selectedIndex=n;draw()
+}
+$('#level').onchange=e=>go(e.target.selectedIndex)
+function draw(){
+ const grid=$('#grid'),foot=$('footer'),cur=pair[k],info=$('#info'),say=$('#say')
+ grid.replaceChildren();foot.replaceChildren()
+ $('#score').textContent='⭐ '+Object.keys(stars).filter(s=>!s.startsWith('m')).length+' / 90'
+ let answer
+ pair.forEach(({w,p},j)=>{
+ const cross=j?y:x,blank=(cross+1+n%(w.length-1))%w.length
+ if(j===k)answer=m===2?p:w[blank]
+ ;[...w].forEach((c,t)=>{
+ if(j&&t===cross)return
+ const cell=document.createElement('i')
+ cell.style.gridArea=((j?t:y)+1)+' / '+((j?x:t)+1)
+ const shared=t===cross
+ cell.className=j<k?'done':j===k||shared?'active':''
+ cell.textContent=j<k||m!==2&&(shared||t!==blank)?c:j===k&&m!==2?'?':''
+ grid.append(cell)
+ })
+ })
+ $('#dir').textContent=['→','↓','⭐'][k]
+ $('#hint').textContent=cur?(m===1?cur.p:cur.h):pair.map(o=>o.p+' '+o.w).join(' · ')
+ $('#hint').style.fontSize=m===1&&cur?'48px':''
+ say.hidden=m===1&&!!cur||!window.speechSynthesis
+ say.onclick=()=>{speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(cur?cur.h:pair.map(o=>o.w.toLowerCase()).join('. '));u.lang='ro-RO';u.rate=.83;speechSynthesis.speak(u)}
+ if(!cur){
+ info.textContent='Bravo! Ai găsit ambele cuvinte!'
+ foot.innerHTML='<button id="next">'+(n===29?'De la început':'Nivelul următor')+' →</button>'
+ $('#next').onclick=()=>go(n+1);return
+ }
+ info.textContent=m===2?'Alege desenul potrivit':'Alege litera lipsă'
+ const choices=[answer],pool=m===2?data.map(o=>o.p):[...'AEIOUMNPRST']
+ while(choices.length<3){const v=pool[Math.floor(Math.random()*pool.length)];if(!choices.includes(v))choices.push(v)}
+ for(const v of choices.sort(()=>Math.random()-.5)){
+ let b=document.createElement('button');b.textContent=v;if(m===2)b.className='pic'
+ b.onclick=()=>{
+ if(v!==answer){info.textContent='Mai încearcă! 🌱';b.disabled=true;b.style.opacity=.32;return}
+ window.speechSynthesis?.cancel()
+ if(++k===2){stars[m*30+n]=true;save();$('#level').options[n].textContent='⭐ Nivel '+(n+1)+' / 30'}
+ draw()
+ };foot.append(b)
+ }
+}
+go(stars.m0||0)
+</script></html>
